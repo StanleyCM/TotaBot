@@ -21,12 +21,13 @@ const client = new Client({
 // Canal para las publicaciones diarias
 const canalPublicacionId = '1536463510220054538';
 
-// Enlaces programados
+// Publicación de las 11:00 a. m.
 const enlaceOnceAM =
     'https://x.com/ByMake_2/status/2092256831959671038?s=20';
 
-const enlaceDosTreintaYTresAM =
-    'https://x.com/slendermmn/status/2092356663319908598?s=20';
+// Publicación de las 2:33 a. m.
+const publicacionDosTreintaYTresId =
+    '2092356663319908598';
 
 // Formas de escribir "que"
 const frasesQue = [
@@ -153,29 +154,117 @@ function elegirAleatorio(lista) {
     ];
 }
 
-// Envía un enlace programado al canal configurado
-async function enviarEnlaceProgramado(enlace, nombre) {
-    try {
-        const canal = await client.channels.fetch(
-            canalPublicacionId
+// Obtiene el canal de las publicaciones
+async function obtenerCanalPublicacion() {
+    const canal = await client.channels.fetch(
+        canalPublicacionId
+    );
+
+    if (!canal || !canal.isTextBased()) {
+        throw new Error(
+            'El canal de publicación no es válido'
         );
+    }
 
-        if (!canal || !canal.isTextBased()) {
-            console.error(
-                'El canal de publicación no es válido'
-            );
+    return canal;
+}
 
-            return;
-        }
+// Envía el enlace diario de las 11:00 a. m.
+async function enviarEnlaceOnceAM() {
+    try {
+        const canal = await obtenerCanalPublicacion();
 
-        await canal.send(enlace);
+        await canal.send(enlaceOnceAM);
 
         console.log(
-            `${nombre} enviado correctamente`
+            'Enlace de las 11:00 a. m. enviado correctamente'
         );
     } catch (error) {
         console.error(
-            `Error al enviar ${nombre}:`,
+            'Error al enviar el enlace de las 11:00 a. m.:',
+            error
+        );
+    }
+}
+
+// Determina la extensión de la foto
+function obtenerExtensionFoto(tipoContenido) {
+    if (tipoContenido.includes('png')) {
+        return 'png';
+    }
+
+    if (tipoContenido.includes('webp')) {
+        return 'webp';
+    }
+
+    if (tipoContenido.includes('gif')) {
+        return 'gif';
+    }
+
+    return 'jpg';
+}
+
+// Obtiene y envía directamente la foto del post
+async function enviarFotoDosTreintaYTresAM() {
+    try {
+        const canal = await obtenerCanalPublicacion();
+
+        const respuestaPublicacion = await fetch(
+            `https://api.fxtwitter.com/status/${publicacionDosTreintaYTresId}`
+        );
+
+        if (!respuestaPublicacion.ok) {
+            throw new Error(
+                'No se pudo obtener la publicación de X'
+            );
+        }
+
+        const datosPublicacion =
+            await respuestaPublicacion.json();
+
+        const fotos =
+            datosPublicacion?.tweet?.media?.photos;
+
+        if (!Array.isArray(fotos) || fotos.length === 0) {
+            throw new Error(
+                'La publicación no contiene ninguna foto'
+            );
+        }
+
+        const urlFoto = fotos[0].url;
+        const descargaFoto = await fetch(urlFoto);
+
+        if (!descargaFoto.ok) {
+            throw new Error(
+                'No se pudo descargar la foto'
+            );
+        }
+
+        const tipoContenido =
+            descargaFoto.headers.get('content-type') || '';
+
+        const extension =
+            obtenerExtensionFoto(tipoContenido);
+
+        const fotoBuffer = Buffer.from(
+            await descargaFoto.arrayBuffer()
+        );
+
+        await canal.send({
+            files: [
+                {
+                    attachment: fotoBuffer,
+                    name: `foto-2-33-am.${extension}`
+                }
+            ]
+        });
+
+        console.log(
+            'Foto de las 2:33 a. m. enviada correctamente'
+        );
+    } catch (error) {
+        console.error(
+            'Error al enviar la foto de las 2:33 a. m.:',
             error
         );
     }
@@ -184,29 +273,19 @@ async function enviarEnlaceProgramado(enlace, nombre) {
 client.once(Events.ClientReady, bot => {
     console.log(`Tota está online como ${bot.user.tag}`);
 
-    // Primer enlace: 11:00 a. m. de República Dominicana
+    // Mantiene el enlace de las 11:00 a. m.
     cron.schedule(
         '0 11 * * *',
-        () => {
-            enviarEnlaceProgramado(
-                enlaceOnceAM,
-                'Enlace de las 11:00 a. m.'
-            );
-        },
+        enviarEnlaceOnceAM,
         {
             timezone: 'America/Santo_Domingo'
         }
     );
 
-    // Segundo enlace: 2:33 a. m. de República Dominicana
+    // Envía directamente la foto a las 2:33 a. m.
     cron.schedule(
         '33 2 * * *',
-        () => {
-            enviarEnlaceProgramado(
-                enlaceDosTreintaYTresAM,
-                'Enlace de las 2:33 a. m.'
-            );
-        },
+        enviarFotoDosTreintaYTresAM,
         {
             timezone: 'America/Santo_Domingo'
         }
