@@ -66,10 +66,10 @@ const gifsTota = [
     }
 ];
 
-// Animación de "pero pusieron la cancion"
+// GIF de "pero pusieron la cancion"
 const gifCancion = {
-    url: 'https://media.tenor.com/iI0Hwet6FxYAAAPo/dancing-steve.mp4',
-    nombre: 'dancing-steve.mp4'
+    url: 'https://media.tenor.com/iI0Hwet6FxYAAAAM/dancing-steve.gif',
+    nombre: 'dancing-steve.gif'
 };
 
 // Normaliza los mensajes
@@ -118,7 +118,7 @@ client.on(Events.MessageCreate, async message => {
     const contenido = normalizarMensaje(message.content);
 
     try {
-        // Responde "so" solo cuando el mensaje completo es "que"
+        // Responde "so" solamente cuando el mensaje completo es "que"
         if (contenido === 'que') {
             await message.channel.send('so');
             return;
@@ -183,7 +183,7 @@ client.on(Events.MessageCreate, async message => {
             return;
         }
 
-        // Envía la animación de Steve bailando
+        // Envía el GIF de Steve bailando
         if (contenido === 'pero pusieron la cancion') {
             await enviarArchivo(
                 message.channel,
