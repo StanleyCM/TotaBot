@@ -49,15 +49,15 @@ const frasesCallate = [
     'callate mamaguevazo'
 ];
 
-// Palabras que activan el GIF de Tota
+// Palabras que activan el GIF
 const frasesTota = [
     'tota',
     'totita'
 ];
 
-// Enlace del GIF
+// Enlace directo al archivo GIF
 const gifTota =
-    'https://tenor.com/es/view/kita-beating-off-bocchi-kita-bocchi-the-rock-kita-beating-gif-27377866';
+    'https://media1.tenor.com/m/oxbWaPf-jZwAAAAd/kita-beating-off-bocchi-kita.gif';
 
 // Convierte el mensaje a minúsculas y elimina tildes y símbolos
 function normalizarMensaje(texto) {
@@ -132,9 +132,29 @@ client.on(Events.MessageCreate, async message => {
             return;
         }
 
-        // Envía el GIF cuando el mensaje sea "tota" o "totita"
+        // Envía el GIF como archivo cuando dicen "tota" o "totita"
         if (frasesTota.includes(contenido)) {
-            await message.channel.send(gifTota);
+            const descargaGif = await fetch(gifTota);
+
+            if (!descargaGif.ok) {
+                throw new Error(
+                    'No se pudo descargar el GIF'
+                );
+            }
+
+            const gifBuffer = Buffer.from(
+                await descargaGif.arrayBuffer()
+            );
+
+            await message.channel.send({
+                files: [
+                    {
+                        attachment: gifBuffer,
+                        name: 'tota.gif'
+                    }
+                ]
+            });
+
             return;
         }
     } catch (error) {
