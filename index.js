@@ -20,6 +20,7 @@ const client = new Client({
 const frasesQue = [
     'que',
     'q',
+    'qe',
     'ke',
     'k'
 ];
@@ -151,7 +152,7 @@ client.on(Events.MessageCreate, async message => {
     const contenido = normalizarMensaje(message.content);
 
     try {
-        // Responde "so" cuando el mensaje sea que, q, ke o k
+        // Responde "so" cuando el mensaje sea que, q, qe, ke o k
         if (frasesQue.includes(contenido)) {
             await message.channel.send('so');
             return;
