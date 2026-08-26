@@ -71,6 +71,12 @@ client.on(Events.MessageCreate, async message => {
     const contenido = normalizarMensaje(message.content);
 
     try {
+        // Solo responde cuando el mensaje completo es "que"
+        if (contenido === 'que') {
+            await message.channel.send('so');
+            return;
+        }
+
         /*
          * Detecta "hola" y variantes de "holi"
          * en cualquier parte del mensaje.
@@ -86,7 +92,6 @@ client.on(Events.MessageCreate, async message => {
                     )
                 ];
 
-            // Envía el mensaje sin responder ni mencionar
             await message.channel.send(respuestaAleatoria);
             return;
         }
@@ -113,7 +118,6 @@ client.on(Events.MessageCreate, async message => {
                     )
                 ];
 
-            // Envía el mensaje sin responder ni mencionar
             await message.channel.send(respuestaAleatoria);
             return;
         }
