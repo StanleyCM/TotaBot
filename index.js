@@ -49,6 +49,16 @@ const frasesCallate = [
     'callate mamaguevazo'
 ];
 
+// Palabras que activan el GIF de Tota
+const frasesTota = [
+    'tota',
+    'totita'
+];
+
+// Enlace del GIF
+const gifTota =
+    'https://tenor.com/es/view/kita-beating-off-bocchi-kita-bocchi-the-rock-kita-beating-gif-27377866';
+
 // Convierte el mensaje a minúsculas y elimina tildes y símbolos
 function normalizarMensaje(texto) {
     return texto
@@ -119,6 +129,12 @@ client.on(Events.MessageCreate, async message => {
                 ];
 
             await message.channel.send(respuestaAleatoria);
+            return;
+        }
+
+        // Envía el GIF cuando el mensaje sea "tota" o "totita"
+        if (frasesTota.includes(contenido)) {
+            await message.channel.send(gifTota);
             return;
         }
     } catch (error) {
