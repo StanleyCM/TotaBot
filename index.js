@@ -16,6 +16,7 @@ const client = new Client({
     ]
 });
 
+// Respuestas aleatorias para los saludos
 const respuestasHola = [
     'Que onda',
     'Como tan muchacho',
@@ -23,6 +24,7 @@ const respuestasHola = [
     'Hola papi'
 ];
 
+// Respuestas para "como tan muchacho"
 const respuestasMuchachos = [
     'Como ta muchachito',
     'Como tan muchacho',
@@ -32,6 +34,7 @@ const respuestasMuchachos = [
 
 let siguienteRespuesta = 0;
 
+// Respuestas para "callate"
 const respuestasCallate = [
     'Callate mamañema',
     'Callate mamaguevo',
@@ -45,12 +48,13 @@ const frasesCallate = [
     'callate mamaguevazo'
 ];
 
+// Palabras que activan los GIFs de Tota
 const frasesTota = [
     'tota',
     'totita'
 ];
 
-// Animaciones que Tota enviará aleatoriamente
+// Animaciones aleatorias de Tota
 const gifsTota = [
     {
         url: 'https://media1.tenor.com/m/oxbWaPf-jZwAAAAd/kita-beating-off-bocchi-kita.gif',
@@ -62,6 +66,13 @@ const gifsTota = [
     }
 ];
 
+// Animación de "pero pusieron la cancion"
+const gifCancion = {
+    url: 'https://media.tenor.com/iI0Hwet6FxYAAAPo/dancing-steve.mp4',
+    nombre: 'dancing-steve.mp4'
+};
+
+// Normaliza los mensajes
 function normalizarMensaje(texto) {
     return texto
         .toLowerCase()
@@ -72,23 +83,48 @@ function normalizarMensaje(texto) {
         .trim();
 }
 
+// Descarga y envía una animación como archivo
+async function enviarArchivo(canal, archivo) {
+    const descarga = await fetch(archivo.url);
+
+    if (!descarga.ok) {
+        throw new Error(
+            `No se pudo descargar ${archivo.nombre}`
+        );
+    }
+
+    const buffer = Buffer.from(
+        await descarga.arrayBuffer()
+    );
+
+    await canal.send({
+        files: [
+            {
+                attachment: buffer,
+                name: archivo.nombre
+            }
+        ]
+    });
+}
+
 client.once(Events.ClientReady, bot => {
     console.log(`Tota está online como ${bot.user.tag}`);
 });
 
 client.on(Events.MessageCreate, async message => {
+    // Evita que responda a otros bots o a sí mismo
     if (message.author.bot) return;
 
     const contenido = normalizarMensaje(message.content);
 
     try {
-        // Responde "so" únicamente cuando el mensaje es "que"
+        // Responde "so" solo cuando el mensaje completo es "que"
         if (contenido === 'que') {
             await message.channel.send('so');
             return;
         }
 
-        // Reconoce hola y variantes de holi en cualquier parte
+        // Detecta hola y variantes de holi en cualquier parte
         const esSaludo =
             /\b(hola|holi\w*)\b/.test(contenido);
 
@@ -130,7 +166,7 @@ client.on(Events.MessageCreate, async message => {
             return;
         }
 
-        // Envía uno de los dos GIFs aleatoriamente
+        // Envía un GIF aleatorio cuando dicen "tota" o "totita"
         if (frasesTota.includes(contenido)) {
             const gifElegido =
                 gifsTota[
@@ -139,26 +175,20 @@ client.on(Events.MessageCreate, async message => {
                     )
                 ];
 
-            const descargaGif = await fetch(gifElegido.url);
-
-            if (!descargaGif.ok) {
-                throw new Error(
-                    'No se pudo descargar la animación'
-                );
-            }
-
-            const gifBuffer = Buffer.from(
-                await descargaGif.arrayBuffer()
+            await enviarArchivo(
+                message.channel,
+                gifElegido
             );
 
-            await message.channel.send({
-                files: [
-                    {
-                        attachment: gifBuffer,
-                        name: gifElegido.nombre
-                    }
-                ]
-            });
+            return;
+        }
+
+        // Envía la animación de Steve bailando
+        if (contenido === 'pero pusieron la cancion') {
+            await enviarArchivo(
+                message.channel,
+                gifCancion
+            );
 
             return;
         }
