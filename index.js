@@ -16,6 +16,14 @@ const client = new Client({
     ]
 });
 
+// Formas de escribir "que"
+const frasesQue = [
+    'que',
+    'q',
+    'ke',
+    'k'
+];
+
 // Respuestas aleatorias para los saludos
 const respuestasHola = [
     'Que onda',
@@ -84,6 +92,12 @@ const gifCancion = {
     nombre: 'dancing-steve.gif'
 };
 
+// GIF para "hmmm" y "mmm"
+const gifHmm = {
+    url: 'https://static2.klipy.com/ii/d6b0ce929193df3c242ac34b5654d2ce/1d/dd/iZFzrJUt.gif',
+    nombre: 'minecraft-villager.gif'
+};
+
 // Normaliza los mensajes
 function normalizarMensaje(texto) {
     return texto
@@ -119,7 +133,7 @@ async function enviarArchivo(canal, archivo) {
     });
 }
 
-// Elige un elemento aleatorio de una lista
+// Elige un elemento aleatorio
 function elegirAleatorio(lista) {
     return lista[
         Math.floor(Math.random() * lista.length)
@@ -137,13 +151,26 @@ client.on(Events.MessageCreate, async message => {
     const contenido = normalizarMensaje(message.content);
 
     try {
-        // Responde "so" solamente cuando el mensaje es "que"
-        if (contenido === 'que') {
+        // Responde "so" cuando el mensaje sea que, q, ke o k
+        if (frasesQue.includes(contenido)) {
             await message.channel.send('so');
             return;
         }
 
-        // Detecta la palabra "noni" en cualquier parte
+        // Detecta variantes como "hmmm" y "mmm"
+        const esHmm =
+            /^h?m{2,}$/.test(contenido);
+
+        if (esHmm) {
+            await enviarArchivo(
+                message.channel,
+                gifHmm
+            );
+
+            return;
+        }
+
+        // Detecta "noni" en cualquier parte del mensaje
         const contieneNoni =
             /\bnoni\b/.test(contenido);
 
