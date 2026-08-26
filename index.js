@@ -16,6 +16,14 @@ const client = new Client({
     ]
 });
 
+// Respuestas aleatorias cuando alguien dice "hola"
+const respuestasHola = [
+    'Que onda',
+    'Como tan muchacho',
+    'Hola muchacho'
+];
+
+// Respuestas para "como tan muchacho"
 const respuestasMuchachos = [
     'Como ta muchachito',
     'Como tan muchacho'
@@ -23,6 +31,21 @@ const respuestasMuchachos = [
 
 let siguienteRespuesta = 0;
 
+// Respuestas aleatorias para "callate"
+const respuestasCallate = [
+    'Callate mamañema',
+    'Callate mamaguevo',
+    'Callate azaroso'
+];
+
+// Frases que activan las respuestas de "callate"
+const frasesCallate = [
+    'callate',
+    'callate mamaguevo',
+    'callate mamanema'
+];
+
+// Convierte el mensaje a minúsculas y elimina tildes y símbolos
 function normalizarMensaje(texto) {
     return texto
         .toLowerCase()
@@ -38,16 +61,26 @@ client.once(Events.ClientReady, bot => {
 });
 
 client.on(Events.MessageCreate, async message => {
+    // Evita que el bot responda a otros bots o a sí mismo
     if (message.author.bot) return;
 
     const contenido = normalizarMensaje(message.content);
 
     try {
+        // Respuesta aleatoria cuando alguien dice "hola"
         if (contenido === 'hola') {
-            await message.reply('¡Hola!');
+            const respuestaAleatoria =
+                respuestasHola[
+                    Math.floor(
+                        Math.random() * respuestasHola.length
+                    )
+                ];
+
+            await message.channel.send(respuestaAleatoria);
             return;
         }
 
+        // Alterna las respuestas de "como tan muchacho"
         if (contenido === 'como tan muchacho') {
             await message.reply(
                 respuestasMuchachos[siguienteRespuesta]
@@ -56,6 +89,21 @@ client.on(Events.MessageCreate, async message => {
             siguienteRespuesta =
                 (siguienteRespuesta + 1) %
                 respuestasMuchachos.length;
+
+            return;
+        }
+
+        // Respuesta aleatoria cuando alguien dice "callate"
+        if (frasesCallate.includes(contenido)) {
+            const respuestaAleatoria =
+                respuestasCallate[
+                    Math.floor(
+                        Math.random() * respuestasCallate.length
+                    )
+                ];
+
+            await message.channel.send(respuestaAleatoria);
+            return;
         }
     } catch (error) {
         console.error('Error al responder:', error);
@@ -63,7 +111,10 @@ client.on(Events.MessageCreate, async message => {
 });
 
 if (!process.env.DISCORD_TOKEN) {
-    console.error('No se encontró DISCORD_TOKEN en el archivo .env');
+    console.error(
+        'No se encontró DISCORD_TOKEN en el archivo .env'
+    );
+
     process.exit(1);
 }
 
