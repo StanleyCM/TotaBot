@@ -16,7 +16,7 @@ const client = new Client({
     ]
 });
 
-// Respuestas aleatorias cuando alguien dice "hola"
+// Respuestas aleatorias para mensajes que comiencen con hola o holi
 const respuestasHola = [
     'Que onda',
     'Como tan muchacho',
@@ -29,7 +29,7 @@ const respuestasMuchachos = [
     'Como ta muchachito',
     'Como tan muchacho',
     'Como ta mamaguevo',
-    'Como ta mamañema',
+    'Como ta mamañema'
 ];
 
 let siguienteRespuesta = 0;
@@ -45,8 +45,8 @@ const respuestasCallate = [
 const frasesCallate = [
     'callate',
     'callate mamaguevo',
-    'callate mamañema',
-    'callate mamaguevazo',
+    'callate mamanema',
+    'callate mamaguevazo'
 ];
 
 // Convierte el mensaje a minúsculas y elimina tildes y símbolos
@@ -71,8 +71,13 @@ client.on(Events.MessageCreate, async message => {
     const contenido = normalizarMensaje(message.content);
 
     try {
-        // Respuesta aleatoria cuando alguien dice "hola"
-        if (contenido === 'hola') {
+        // Detecta cualquier mensaje que comience con hola o holi
+        const esSaludo =
+            contenido.startsWith('hola') ||
+            contenido.startsWith('holi');
+
+        // Envía una respuesta aleatoria sin mencionar al usuario
+        if (esSaludo) {
             const respuestaAleatoria =
                 respuestasHola[
                     Math.floor(
@@ -97,7 +102,7 @@ client.on(Events.MessageCreate, async message => {
             return;
         }
 
-        // Respuesta aleatoria cuando alguien dice "callate"
+        // Respuesta aleatoria para las frases de "callate"
         if (frasesCallate.includes(contenido)) {
             const respuestaAleatoria =
                 respuestasCallate[
