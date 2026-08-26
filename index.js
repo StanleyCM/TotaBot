@@ -20,13 +20,16 @@ const client = new Client({
 const respuestasHola = [
     'Que onda',
     'Como tan muchacho',
-    'Hola muchacho'
+    'Hola muchacho',
+    'Hola papi'
 ];
 
 // Respuestas para "como tan muchacho"
 const respuestasMuchachos = [
     'Como ta muchachito',
-    'Como tan muchacho'
+    'Como tan muchacho',
+    'Como ta mamaguevo',
+    'Como ta mamañema',
 ];
 
 let siguienteRespuesta = 0;
@@ -42,7 +45,8 @@ const respuestasCallate = [
 const frasesCallate = [
     'callate',
     'callate mamaguevo',
-    'callate mamanema'
+    'callate mamañema',
+    'callate mamaguevazo',
 ];
 
 // Convierte el mensaje a minúsculas y elimina tildes y símbolos
