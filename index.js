@@ -4,6 +4,8 @@ const {
     GatewayIntentBits
 } = require('discord.js');
 
+const cron = require('node-cron');
+
 require('dotenv').config();
 
 const client = new Client({
@@ -15,6 +17,12 @@ const client = new Client({
         GatewayIntentBits.GuildVoiceStates
     ]
 });
+
+// Canal y enlace para la publicación diaria
+const canalPublicacionId = '1536463510220054538';
+
+const enlaceDiario =
+    'https://x.com/ByMake_2/status/2092256831959671038?s=20';
 
 // Formas de escribir "que"
 const frasesQue = [
@@ -141,8 +149,49 @@ function elegirAleatorio(lista) {
     ];
 }
 
+// Publica el enlace en el canal configurado
+async function enviarPublicacionDiaria() {
+    try {
+        const canal = await client.channels.fetch(
+            canalPublicacionId
+        );
+
+        if (!canal || !canal.isTextBased()) {
+            console.error(
+                'El canal de publicación no es válido'
+            );
+
+            return;
+        }
+
+        await canal.send(enlaceDiario);
+
+        console.log(
+            'Enlace diario enviado correctamente'
+        );
+    } catch (error) {
+        console.error(
+            'Error al enviar el enlace diario:',
+            error
+        );
+    }
+}
+
 client.once(Events.ClientReady, bot => {
     console.log(`Tota está online como ${bot.user.tag}`);
+
+    // Todos los días a las 11:00 a. m. de República Dominicana
+    cron.schedule(
+        '0 11 * * *',
+        enviarPublicacionDiaria,
+        {
+            timezone: 'America/Santo_Domingo'
+        }
+    );
+
+    console.log(
+        'Publicación diaria programada para las 11:00 a. m.'
+    );
 });
 
 client.on(Events.MessageCreate, async message => {
@@ -186,7 +235,7 @@ client.on(Events.MessageCreate, async message => {
             return;
         }
 
-        // Detecta hola y variantes de holi en cualquier parte
+        // Detecta hola y variantes de holi
         const esSaludo =
             /\b(hola|holi\w*)\b/.test(contenido);
 
@@ -220,7 +269,7 @@ client.on(Events.MessageCreate, async message => {
             return;
         }
 
-        // Envía un GIF aleatorio cuando dicen "tota" o "totita"
+        // Envía un GIF aleatorio para "tota" o "totita"
         if (frasesTota.includes(contenido)) {
             const gifElegido = elegirAleatorio(gifsTota);
 
