@@ -16,7 +16,7 @@ const client = new Client({
     ]
 });
 
-// Respuestas aleatorias para mensajes que comiencen con hola o holi
+// Respuestas aleatorias para los saludos
 const respuestasHola = [
     'Que onda',
     'Como tan muchacho',
@@ -71,12 +71,13 @@ client.on(Events.MessageCreate, async message => {
     const contenido = normalizarMensaje(message.content);
 
     try {
-        // Detecta cualquier mensaje que comience con hola o holi
+        /*
+         * Detecta "hola" y variantes de "holi"
+         * en cualquier parte del mensaje.
+         */
         const esSaludo =
-            contenido.startsWith('hola') ||
-            contenido.startsWith('holi');
+            /\b(hola|holi\w*)\b/.test(contenido);
 
-        // Envía una respuesta aleatoria sin mencionar al usuario
         if (esSaludo) {
             const respuestaAleatoria =
                 respuestasHola[
@@ -85,6 +86,7 @@ client.on(Events.MessageCreate, async message => {
                     )
                 ];
 
+            // Envía el mensaje sin responder ni mencionar
             await message.channel.send(respuestaAleatoria);
             return;
         }
@@ -111,6 +113,7 @@ client.on(Events.MessageCreate, async message => {
                     )
                 ];
 
+            // Envía el mensaje sin responder ni mencionar
             await message.channel.send(respuestaAleatoria);
             return;
         }
