@@ -100,6 +100,22 @@ const gifsNoni = [
     }
 ];
 
+// GIFs aleatorios para "67"
+const gifs67 = [
+    {
+        url: 'https://media1.tenor.com/m/W5wW8UWGk-QAAAAd/six-seven.gif',
+        nombre: '67-1.gif'
+    },
+    {
+        url: 'https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/40/e7/0oiJov28nLF27TF6K.gif',
+        nombre: '67-2.gif'
+    },
+    {
+        url: 'https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/1b/49/YFmlP5cvVMhQB.gif',
+        nombre: '67-3.gif'
+    }
+];
+
 // GIF de "pero pusieron la cancion"
 const gifCancion = {
     url: 'https://media.tenor.com/iI0Hwet6FxYAAAAM/dancing-steve.gif',
@@ -306,6 +322,24 @@ client.on(Events.MessageCreate, async message => {
         // Responde "so" cuando el mensaje sea que, q, qe, ke o k
         if (frasesQue.includes(contenido)) {
             await message.channel.send('so');
+            return;
+        }
+
+        // Detecta 67 y sus variantes en cualquier parte
+        const contiene67 =
+            contenido.includes('67') ||
+            /\b(?:six\s+seven|six\s+semen|si\s+seven)\b/.test(
+                contenido
+            );
+
+        if (contiene67) {
+            const gifElegido = elegirAleatorio(gifs67);
+
+            await enviarArchivo(
+                message.channel,
+                gifElegido
+            );
+
             return;
         }
 
