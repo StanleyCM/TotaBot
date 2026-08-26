@@ -54,7 +54,7 @@ const frasesTota = [
     'totita'
 ];
 
-// Animaciones aleatorias de Tota
+// GIFs aleatorios de Tota
 const gifsTota = [
     {
         url: 'https://media1.tenor.com/m/oxbWaPf-jZwAAAAd/kita-beating-off-bocchi-kita.gif',
@@ -63,6 +63,18 @@ const gifsTota = [
     {
         url: 'https://gif.fxtwitter.com/tweet_video/GzfraEbagAAhAtL.webp',
         nombre: 'tota-2.webp'
+    }
+];
+
+// GIFs aleatorios para "noni"
+const gifsNoni = [
+    {
+        url: 'https://static2.klipy.com/ii/d7aec6f6f171607374b2065c836f92f4/87/de/mxZJGdfJ.gif',
+        nombre: 'noni-1.gif'
+    },
+    {
+        url: 'https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/c9/01/ItdcmmVQ0SPi0.gif',
+        nombre: 'noni-2.gif'
     }
 ];
 
@@ -107,6 +119,13 @@ async function enviarArchivo(canal, archivo) {
     });
 }
 
+// Elige un elemento aleatorio de una lista
+function elegirAleatorio(lista) {
+    return lista[
+        Math.floor(Math.random() * lista.length)
+    ];
+}
+
 client.once(Events.ClientReady, bot => {
     console.log(`Tota está online como ${bot.user.tag}`);
 });
@@ -118,9 +137,24 @@ client.on(Events.MessageCreate, async message => {
     const contenido = normalizarMensaje(message.content);
 
     try {
-        // Responde "so" solamente cuando el mensaje completo es "que"
+        // Responde "so" solamente cuando el mensaje es "que"
         if (contenido === 'que') {
             await message.channel.send('so');
+            return;
+        }
+
+        // Detecta la palabra "noni" en cualquier parte
+        const contieneNoni =
+            /\bnoni\b/.test(contenido);
+
+        if (contieneNoni) {
+            const gifElegido = elegirAleatorio(gifsNoni);
+
+            await enviarArchivo(
+                message.channel,
+                gifElegido
+            );
+
             return;
         }
 
@@ -130,11 +164,7 @@ client.on(Events.MessageCreate, async message => {
 
         if (esSaludo) {
             const respuestaAleatoria =
-                respuestasHola[
-                    Math.floor(
-                        Math.random() * respuestasHola.length
-                    )
-                ];
+                elegirAleatorio(respuestasHola);
 
             await message.channel.send(respuestaAleatoria);
             return;
@@ -156,11 +186,7 @@ client.on(Events.MessageCreate, async message => {
         // Respuestas aleatorias para "callate"
         if (frasesCallate.includes(contenido)) {
             const respuestaAleatoria =
-                respuestasCallate[
-                    Math.floor(
-                        Math.random() * respuestasCallate.length
-                    )
-                ];
+                elegirAleatorio(respuestasCallate);
 
             await message.channel.send(respuestaAleatoria);
             return;
@@ -168,12 +194,7 @@ client.on(Events.MessageCreate, async message => {
 
         // Envía un GIF aleatorio cuando dicen "tota" o "totita"
         if (frasesTota.includes(contenido)) {
-            const gifElegido =
-                gifsTota[
-                    Math.floor(
-                        Math.random() * gifsTota.length
-                    )
-                ];
+            const gifElegido = elegirAleatorio(gifsTota);
 
             await enviarArchivo(
                 message.channel,
