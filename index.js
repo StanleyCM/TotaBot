@@ -18,11 +18,15 @@ const client = new Client({
     ]
 });
 
-// Canal y enlace para la publicación diaria
+// Canal para las publicaciones diarias
 const canalPublicacionId = '1536463510220054538';
 
-const enlaceDiario =
+// Enlaces programados
+const enlaceOnceAM =
     'https://x.com/ByMake_2/status/2092256831959671038?s=20';
+
+const enlaceDosTreintaYTresAM =
+    'https://x.com/slendermmn/status/2092356663319908598?s=20';
 
 // Formas de escribir "que"
 const frasesQue = [
@@ -149,8 +153,8 @@ function elegirAleatorio(lista) {
     ];
 }
 
-// Publica el enlace en el canal configurado
-async function enviarPublicacionDiaria() {
+// Envía un enlace programado al canal configurado
+async function enviarEnlaceProgramado(enlace, nombre) {
     try {
         const canal = await client.channels.fetch(
             canalPublicacionId
@@ -164,14 +168,14 @@ async function enviarPublicacionDiaria() {
             return;
         }
 
-        await canal.send(enlaceDiario);
+        await canal.send(enlace);
 
         console.log(
-            'Enlace diario enviado correctamente'
+            `${nombre} enviado correctamente`
         );
     } catch (error) {
         console.error(
-            'Error al enviar el enlace diario:',
+            `Error al enviar ${nombre}:`,
             error
         );
     }
@@ -180,17 +184,36 @@ async function enviarPublicacionDiaria() {
 client.once(Events.ClientReady, bot => {
     console.log(`Tota está online como ${bot.user.tag}`);
 
-    // Todos los días a las 11:00 a. m. de República Dominicana
+    // Primer enlace: 11:00 a. m. de República Dominicana
     cron.schedule(
         '0 11 * * *',
-        enviarPublicacionDiaria,
+        () => {
+            enviarEnlaceProgramado(
+                enlaceOnceAM,
+                'Enlace de las 11:00 a. m.'
+            );
+        },
+        {
+            timezone: 'America/Santo_Domingo'
+        }
+    );
+
+    // Segundo enlace: 2:33 a. m. de República Dominicana
+    cron.schedule(
+        '33 2 * * *',
+        () => {
+            enviarEnlaceProgramado(
+                enlaceDosTreintaYTresAM,
+                'Enlace de las 2:33 a. m.'
+            );
+        },
         {
             timezone: 'America/Santo_Domingo'
         }
     );
 
     console.log(
-        'Publicación diaria programada para las 11:00 a. m.'
+        'Publicaciones programadas para las 11:00 a. m. y 2:33 a. m.'
     );
 });
 
