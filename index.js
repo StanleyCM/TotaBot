@@ -16,7 +16,6 @@ const client = new Client({
     ]
 });
 
-// Respuestas aleatorias para los saludos
 const respuestasHola = [
     'Que onda',
     'Como tan muchacho',
@@ -24,7 +23,6 @@ const respuestasHola = [
     'Hola papi'
 ];
 
-// Respuestas para "como tan muchacho"
 const respuestasMuchachos = [
     'Como ta muchachito',
     'Como tan muchacho',
@@ -34,14 +32,12 @@ const respuestasMuchachos = [
 
 let siguienteRespuesta = 0;
 
-// Respuestas aleatorias para "callate"
 const respuestasCallate = [
     'Callate mamañema',
     'Callate mamaguevo',
     'Callate azaroso'
 ];
 
-// Frases que activan las respuestas de "callate"
 const frasesCallate = [
     'callate',
     'callate mamaguevo',
@@ -49,17 +45,23 @@ const frasesCallate = [
     'callate mamaguevazo'
 ];
 
-// Palabras que activan el GIF
 const frasesTota = [
     'tota',
     'totita'
 ];
 
-// Enlace directo al archivo GIF
-const gifTota =
-    'https://media1.tenor.com/m/oxbWaPf-jZwAAAAd/kita-beating-off-bocchi-kita.gif';
+// Animaciones que Tota enviará aleatoriamente
+const gifsTota = [
+    {
+        url: 'https://media1.tenor.com/m/oxbWaPf-jZwAAAAd/kita-beating-off-bocchi-kita.gif',
+        nombre: 'tota-1.gif'
+    },
+    {
+        url: 'https://gif.fxtwitter.com/tweet_video/GzfraEbagAAhAtL.webp',
+        nombre: 'tota-2.webp'
+    }
+];
 
-// Convierte el mensaje a minúsculas y elimina tildes y símbolos
 function normalizarMensaje(texto) {
     return texto
         .toLowerCase()
@@ -75,22 +77,18 @@ client.once(Events.ClientReady, bot => {
 });
 
 client.on(Events.MessageCreate, async message => {
-    // Evita que el bot responda a otros bots o a sí mismo
     if (message.author.bot) return;
 
     const contenido = normalizarMensaje(message.content);
 
     try {
-        // Solo responde cuando el mensaje completo es "que"
+        // Responde "so" únicamente cuando el mensaje es "que"
         if (contenido === 'que') {
             await message.channel.send('so');
             return;
         }
 
-        /*
-         * Detecta "hola" y variantes de "holi"
-         * en cualquier parte del mensaje.
-         */
+        // Reconoce hola y variantes de holi en cualquier parte
         const esSaludo =
             /\b(hola|holi\w*)\b/.test(contenido);
 
@@ -119,7 +117,7 @@ client.on(Events.MessageCreate, async message => {
             return;
         }
 
-        // Respuesta aleatoria para las frases de "callate"
+        // Respuestas aleatorias para "callate"
         if (frasesCallate.includes(contenido)) {
             const respuestaAleatoria =
                 respuestasCallate[
@@ -132,13 +130,20 @@ client.on(Events.MessageCreate, async message => {
             return;
         }
 
-        // Envía el GIF como archivo cuando dicen "tota" o "totita"
+        // Envía uno de los dos GIFs aleatoriamente
         if (frasesTota.includes(contenido)) {
-            const descargaGif = await fetch(gifTota);
+            const gifElegido =
+                gifsTota[
+                    Math.floor(
+                        Math.random() * gifsTota.length
+                    )
+                ];
+
+            const descargaGif = await fetch(gifElegido.url);
 
             if (!descargaGif.ok) {
                 throw new Error(
-                    'No se pudo descargar el GIF'
+                    'No se pudo descargar la animación'
                 );
             }
 
@@ -150,7 +155,7 @@ client.on(Events.MessageCreate, async message => {
                 files: [
                     {
                         attachment: gifBuffer,
-                        name: 'tota.gif'
+                        name: gifElegido.nombre
                     }
                 ]
             });
