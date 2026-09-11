@@ -38,6 +38,12 @@ const frasesQue = [
     'k'
 ];
 
+// Formas exactas para activar los GIFs de 67
+const frases67 = [
+    '67',
+    'six seven'
+];
+
 // Respuestas aleatorias para los saludos
 const respuestasHola = [
     'Que onda',
@@ -100,7 +106,7 @@ const gifsNoni = [
     }
 ];
 
-// GIFs aleatorios para "67"
+// GIFs aleatorios para "67" y "six seven"
 const gifs67 = [
     {
         url: 'https://media1.tenor.com/m/W5wW8UWGk-QAAAAd/six-seven.gif',
@@ -325,14 +331,8 @@ client.on(Events.MessageCreate, async message => {
             return;
         }
 
-        // Detecta 67 y sus variantes en cualquier parte
-        const contiene67 =
-            contenido.includes('67') ||
-            /\b(?:six\s+seven|six\s+semen|si\s+seven)\b/.test(
-                contenido
-            );
-
-        if (contiene67) {
+        // Solo detecta mensajes completos: "67" o "six seven"
+        if (frases67.includes(contenido)) {
             const gifElegido = elegirAleatorio(gifs67);
 
             await enviarArchivo(
