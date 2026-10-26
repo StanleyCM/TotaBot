@@ -91,6 +91,14 @@ const gifsTota = [
     {
         url: 'https://gif.fxtwitter.com/tweet_video/GzfraEbagAAhAtL.webp',
         nombre: 'tota-2.webp'
+    },
+    {
+        url: 'https://gif.fxtwitter.com/tweet_video/HUwZAZ6XgAA8sCA.webp',
+        nombre: 'tota-3.webp'
+    },
+    {
+        url: 'https://cdn.discordapp.com/attachments/1160996516228497460/1552458709639241788/caption.7800a2ca.gif?ex=6ae08817&is=6adf3697&hm=5bf47b5fe9e3bfb8ce7d8b757e385548f4e0c001a4abfa59c4c6f334b20c7ba6&',
+        nombre: 'tota-4.gif'
     }
 ];
 
@@ -119,6 +127,10 @@ const gifs67 = [
     {
         url: 'https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/1b/49/YFmlP5cvVMhQB.gif',
         nombre: '67-3.gif'
+    },
+    {
+        url: 'https://static2.klipy.com/ii/2f34308bfc69e8c858753b83566e3ab4/7c/79/caurl2b6SlTAvwUjV.gif',
+        nombre: '67-4.gif'
     }
 ];
 
