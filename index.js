@@ -4,6 +4,7 @@ const {
     GatewayIntentBits
 } = require('discord.js');
 
+const path = require('node:path');
 const cron = require('node-cron');
 
 require('dotenv').config();
@@ -82,22 +83,30 @@ const frasesTota = [
     'totita'
 ];
 
-// GIFs aleatorios de Tota
+// Archivos aleatorios de Tota
 const gifsTota = [
     {
-        url: 'https://media1.tenor.com/m/oxbWaPf-jZwAAAAd/kita-beating-off-bocchi-kita.gif',
+        ruta: path.join(
+            __dirname,
+            'img',
+            'tota-1.gif'
+        ),
         nombre: 'tota-1.gif'
     },
     {
-        url: 'https://gif.fxtwitter.com/tweet_video/GzfraEbagAAhAtL.webp',
-        nombre: 'tota-2.webp'
-    },
-    {
-        url: 'https://gif.fxtwitter.com/tweet_video/HUwZAZ6XgAA8sCA.webp',
+        ruta: path.join(
+            __dirname,
+            'img',
+            'tota-3.webp'
+        ),
         nombre: 'tota-3.webp'
     },
     {
-        url: 'https://cdn.discordapp.com/attachments/1160996516228497460/1552458709639241788/caption.7800a2ca.gif?ex=6ae08817&is=6adf3697&hm=5bf47b5fe9e3bfb8ce7d8b757e385548f4e0c001a4abfa59c4c6f334b20c7ba6&',
+        ruta: path.join(
+            __dirname,
+            'img',
+            'tota-4.gif'
+        ),
         nombre: 'tota-4.gif'
     }
 ];
@@ -105,11 +114,19 @@ const gifsTota = [
 // GIFs aleatorios para "noni"
 const gifsNoni = [
     {
-        url: 'https://static2.klipy.com/ii/d7aec6f6f171607374b2065c836f92f4/87/de/mxZJGdfJ.gif',
+        ruta: path.join(
+            __dirname,
+            'img',
+            'noni-1.gif'
+        ),
         nombre: 'noni-1.gif'
     },
     {
-        url: 'https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/c9/01/ItdcmmVQ0SPi0.gif',
+        ruta: path.join(
+            __dirname,
+            'img',
+            'noni-2.gif'
+        ),
         nombre: 'noni-2.gif'
     }
 ];
@@ -117,32 +134,56 @@ const gifsNoni = [
 // GIFs aleatorios para "67" y "six seven"
 const gifs67 = [
     {
-        url: 'https://media1.tenor.com/m/W5wW8UWGk-QAAAAd/six-seven.gif',
+        ruta: path.join(
+            __dirname,
+            'img',
+            '67-1.gif'
+        ),
         nombre: '67-1.gif'
     },
     {
-        url: 'https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/40/e7/0oiJov28nLF27TF6K.gif',
+        ruta: path.join(
+            __dirname,
+            'img',
+            '67-2.gif'
+        ),
         nombre: '67-2.gif'
     },
     {
-        url: 'https://static2.klipy.com/ii/4493325008d34b7bf8cd6813cd5c1619/1b/49/YFmlP5cvVMhQB.gif',
+        ruta: path.join(
+            __dirname,
+            'img',
+            '67-3.gif'
+        ),
         nombre: '67-3.gif'
     },
     {
-        url: 'https://static2.klipy.com/ii/2f34308bfc69e8c858753b83566e3ab4/7c/79/caurl2b6SlTAvwUjV.gif',
+        ruta: path.join(
+            __dirname,
+            'img',
+            '67-4.gif'
+        ),
         nombre: '67-4.gif'
     }
 ];
 
 // GIF de "pero pusieron la cancion"
 const gifCancion = {
-    url: 'https://media.tenor.com/iI0Hwet6FxYAAAAM/dancing-steve.gif',
+    ruta: path.join(
+        __dirname,
+        'img',
+        'dancing-steve.gif'
+    ),
     nombre: 'dancing-steve.gif'
 };
 
 // GIF para "hmmm" y "mmm"
 const gifHmm = {
-    url: 'https://static2.klipy.com/ii/d6b0ce929193df3c242ac34b5654d2ce/1d/dd/iZFzrJUt.gif',
+    ruta: path.join(
+        __dirname,
+        'img',
+        'minecraft-villager.gif'
+    ),
     nombre: 'minecraft-villager.gif'
 };
 
@@ -157,24 +198,12 @@ function normalizarMensaje(texto) {
         .trim();
 }
 
-// Descarga y envía una animación como archivo
+// Envía una animación guardada en la carpeta img
 async function enviarArchivo(canal, archivo) {
-    const descarga = await fetch(archivo.url);
-
-    if (!descarga.ok) {
-        throw new Error(
-            `No se pudo descargar ${archivo.nombre}`
-        );
-    }
-
-    const buffer = Buffer.from(
-        await descarga.arrayBuffer()
-    );
-
     await canal.send({
         files: [
             {
-                attachment: buffer,
+                attachment: archivo.ruta,
                 name: archivo.nombre
             }
         ]
@@ -373,7 +402,8 @@ client.on(Events.MessageCreate, async message => {
             /\bnoni\b/.test(contenido);
 
         if (contieneNoni) {
-            const gifElegido = elegirAleatorio(gifsNoni);
+            const gifElegido =
+                elegirAleatorio(gifsNoni);
 
             await enviarArchivo(
                 message.channel,
@@ -391,7 +421,10 @@ client.on(Events.MessageCreate, async message => {
             const respuestaAleatoria =
                 elegirAleatorio(respuestasHola);
 
-            await message.channel.send(respuestaAleatoria);
+            await message.channel.send(
+                respuestaAleatoria
+            );
+
             return;
         }
 
@@ -413,13 +446,17 @@ client.on(Events.MessageCreate, async message => {
             const respuestaAleatoria =
                 elegirAleatorio(respuestasCallate);
 
-            await message.channel.send(respuestaAleatoria);
+            await message.channel.send(
+                respuestaAleatoria
+            );
+
             return;
         }
 
-        // Envía un GIF aleatorio para "tota" o "totita"
+        // Envía un archivo aleatorio para "tota" o "totita"
         if (frasesTota.includes(contenido)) {
-            const gifElegido = elegirAleatorio(gifsTota);
+            const gifElegido =
+                elegirAleatorio(gifsTota);
 
             await enviarArchivo(
                 message.channel,
