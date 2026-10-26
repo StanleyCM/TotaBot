@@ -22,7 +22,7 @@ const client = new Client({
 // Canal para las publicaciones diarias
 const canalPublicacionId = '1536463510220054538';
 
-// Archivo que se publicará a las 11:00 a. m.
+// Archivo publicado a las 11:00 a. m.
 const archivoOnceAM = {
     ruta: path.join(
         __dirname,
@@ -193,6 +193,9 @@ const gifHmm = {
     nombre: 'minecraft-villager.gif'
 };
 
+// Guarda el último archivo enviado de cada grupo
+const ultimosArchivos = new Map();
+
 // Normaliza los mensajes
 function normalizarMensaje(texto) {
     return texto
@@ -204,7 +207,7 @@ function normalizarMensaje(texto) {
         .trim();
 }
 
-// Envía un archivo directamente a Discord
+// Envía un archivo directamente desde la carpeta img
 async function enviarArchivo(canal, archivo) {
     await canal.send({
         files: [
@@ -223,7 +226,30 @@ function elegirAleatorio(lista) {
     ];
 }
 
-// Obtiene el canal de las publicaciones
+// Elige un archivo aleatorio sin repetir el anterior
+function elegirSinRepetir(lista, grupo) {
+    if (lista.length <= 1) {
+        return lista[0];
+    }
+
+    const ultimoNombre =
+        ultimosArchivos.get(grupo);
+
+    const disponibles = lista.filter(
+        archivo => archivo.nombre !== ultimoNombre
+    );
+
+    const elegido = elegirAleatorio(disponibles);
+
+    ultimosArchivos.set(
+        grupo,
+        elegido.nombre
+    );
+
+    return elegido;
+}
+
+// Obtiene el canal de publicaciones
 async function obtenerCanalPublicacion() {
     const canal = await client.channels.fetch(
         canalPublicacionId
@@ -276,7 +302,7 @@ function obtenerExtensionFoto(tipoContenido) {
     return 'jpg';
 }
 
-// Descarga y envía directamente la foto de las 2:33 a. m.
+// Descarga y adjunta la foto de las 2:33 a. m.
 async function enviarFotoDosTreintaYTresAM() {
     try {
         const canal = await obtenerCanalPublicacion();
@@ -303,8 +329,9 @@ async function enviarFotoDosTreintaYTresAM() {
             );
         }
 
-        const urlFoto = fotos[0].url;
-        const descargaFoto = await fetch(urlFoto);
+        const descargaFoto = await fetch(
+            fotos[0].url
+        );
 
         if (!descargaFoto.ok) {
             throw new Error(
@@ -347,7 +374,6 @@ client.once(Events.ClientReady, bot => {
         `Tota está online como ${bot.user.tag}`
     );
 
-    // Envía el archivo a las 11:00 a. m. de RD
     cron.schedule(
         '0 11 * * *',
         enviarArchivoOnceAM,
@@ -356,7 +382,6 @@ client.once(Events.ClientReady, bot => {
         }
     );
 
-    // Envía la foto a las 2:33 a. m. de RD
     cron.schedule(
         '33 2 * * *',
         enviarFotoDosTreintaYTresAM,
@@ -371,25 +396,25 @@ client.once(Events.ClientReady, bot => {
 });
 
 client.on(Events.MessageCreate, async message => {
-    // Evita responder a otros bots o a sí mismo
+    // Evita responder a otros bots
     if (message.author.bot) return;
 
     const contenido =
         normalizarMensaje(message.content);
 
     try {
-        // Responde "so" cuando el mensaje sea
-        // que, q, qe, ke o k
+        // Responde "so"
         if (frasesQue.includes(contenido)) {
             await message.channel.send('so');
             return;
         }
 
-        // Solamente detecta mensajes completos:
-        // "67" o "six seven"
+        // Solamente reconoce "67" o "six seven"
         if (frases67.includes(contenido)) {
-            const gifElegido =
-                elegirAleatorio(gifs67);
+            const gifElegido = elegirSinRepetir(
+                gifs67,
+                '67'
+            );
 
             await enviarArchivo(
                 message.channel,
@@ -399,7 +424,7 @@ client.on(Events.MessageCreate, async message => {
             return;
         }
 
-        // Detecta variantes como "hmmm" y "mmm"
+        // Detecta "hmm", "hmmm", "mm", "mmm", etc.
         const esHmm =
             /^h?m{2,}$/.test(contenido);
 
@@ -417,8 +442,10 @@ client.on(Events.MessageCreate, async message => {
             /\bnoni\b/.test(contenido);
 
         if (contieneNoni) {
-            const gifElegido =
-                elegirAleatorio(gifsNoni);
+            const gifElegido = elegirSinRepetir(
+                gifsNoni,
+                'noni'
+            );
 
             await enviarArchivo(
                 message.channel,
@@ -468,10 +495,12 @@ client.on(Events.MessageCreate, async message => {
             return;
         }
 
-        // Envía un archivo aleatorio para tota o totita
+        // Envía un archivo diferente para tota o totita
         if (frasesTota.includes(contenido)) {
-            const gifElegido =
-                elegirAleatorio(gifsTota);
+            const gifElegido = elegirSinRepetir(
+                gifsTota,
+                'tota'
+            );
 
             await enviarArchivo(
                 message.channel,
