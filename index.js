@@ -22,11 +22,17 @@ const client = new Client({
 // Canal para las publicaciones diarias
 const canalPublicacionId = '1536463510220054538';
 
-// Publicación de las 11:00 a. m.
-const enlaceOnceAM =
-    'https://x.com/ByMake_2/status/2092256831959671038?s=20';
+// Archivo que se publicará a las 11:00 a. m.
+const archivoOnceAM = {
+    ruta: path.join(
+        __dirname,
+        'img',
+        'publicacion-11-am.mp4'
+    ),
+    nombre: 'publicacion-11-am.mp4'
+};
 
-// Publicación de las 2:33 a. m.
+// Publicación cuya foto se enviará a las 2:33 a. m.
 const publicacionDosTreintaYTresId =
     '2092356663319908598';
 
@@ -77,7 +83,7 @@ const frasesCallate = [
     'callate mamaguevazo'
 ];
 
-// Palabras que activan los GIFs de Tota
+// Palabras que activan los archivos de Tota
 const frasesTota = [
     'tota',
     'totita'
@@ -198,7 +204,7 @@ function normalizarMensaje(texto) {
         .trim();
 }
 
-// Envía una animación guardada en la carpeta img
+// Envía un archivo directamente a Discord
 async function enviarArchivo(canal, archivo) {
     await canal.send({
         files: [
@@ -232,19 +238,22 @@ async function obtenerCanalPublicacion() {
     return canal;
 }
 
-// Envía el enlace diario de las 11:00 a. m.
-async function enviarEnlaceOnceAM() {
+// Envía directamente el archivo de las 11:00 a. m.
+async function enviarArchivoOnceAM() {
     try {
         const canal = await obtenerCanalPublicacion();
 
-        await canal.send(enlaceOnceAM);
+        await enviarArchivo(
+            canal,
+            archivoOnceAM
+        );
 
         console.log(
-            'Enlace de las 11:00 a. m. enviado correctamente'
+            'Archivo de las 11:00 a. m. enviado correctamente'
         );
     } catch (error) {
         console.error(
-            'Error al enviar el enlace de las 11:00 a. m.:',
+            'Error al enviar el archivo de las 11:00 a. m.:',
             error
         );
     }
@@ -267,7 +276,7 @@ function obtenerExtensionFoto(tipoContenido) {
     return 'jpg';
 }
 
-// Obtiene y envía directamente la foto del post
+// Descarga y envía directamente la foto de las 2:33 a. m.
 async function enviarFotoDosTreintaYTresAM() {
     try {
         const canal = await obtenerCanalPublicacion();
@@ -334,18 +343,20 @@ async function enviarFotoDosTreintaYTresAM() {
 }
 
 client.once(Events.ClientReady, bot => {
-    console.log(`Tota está online como ${bot.user.tag}`);
+    console.log(
+        `Tota está online como ${bot.user.tag}`
+    );
 
-    // Mantiene el enlace de las 11:00 a. m.
+    // Envía el archivo a las 11:00 a. m. de RD
     cron.schedule(
         '0 11 * * *',
-        enviarEnlaceOnceAM,
+        enviarArchivoOnceAM,
         {
             timezone: 'America/Santo_Domingo'
         }
     );
 
-    // Envía directamente la foto a las 2:33 a. m.
+    // Envía la foto a las 2:33 a. m. de RD
     cron.schedule(
         '33 2 * * *',
         enviarFotoDosTreintaYTresAM,
@@ -355,26 +366,30 @@ client.once(Events.ClientReady, bot => {
     );
 
     console.log(
-        'Publicaciones programadas para las 11:00 a. m. y 2:33 a. m.'
+        'Archivos programados para las 11:00 a. m. y 2:33 a. m.'
     );
 });
 
 client.on(Events.MessageCreate, async message => {
-    // Evita que responda a otros bots o a sí mismo
+    // Evita responder a otros bots o a sí mismo
     if (message.author.bot) return;
 
-    const contenido = normalizarMensaje(message.content);
+    const contenido =
+        normalizarMensaje(message.content);
 
     try {
-        // Responde "so" cuando el mensaje sea que, q, qe, ke o k
+        // Responde "so" cuando el mensaje sea
+        // que, q, qe, ke o k
         if (frasesQue.includes(contenido)) {
             await message.channel.send('so');
             return;
         }
 
-        // Solo detecta mensajes completos: "67" o "six seven"
+        // Solamente detecta mensajes completos:
+        // "67" o "six seven"
         if (frases67.includes(contenido)) {
-            const gifElegido = elegirAleatorio(gifs67);
+            const gifElegido =
+                elegirAleatorio(gifs67);
 
             await enviarArchivo(
                 message.channel,
@@ -397,7 +412,7 @@ client.on(Events.MessageCreate, async message => {
             return;
         }
 
-        // Detecta "noni" en cualquier parte del mensaje
+        // Detecta "noni" en cualquier parte
         const contieneNoni =
             /\bnoni\b/.test(contenido);
 
@@ -428,7 +443,7 @@ client.on(Events.MessageCreate, async message => {
             return;
         }
 
-        // Alterna las respuestas de "como tan muchacho"
+        // Alterna las respuestas
         if (contenido === 'como tan muchacho') {
             await message.reply(
                 respuestasMuchachos[siguienteRespuesta]
@@ -453,7 +468,7 @@ client.on(Events.MessageCreate, async message => {
             return;
         }
 
-        // Envía un archivo aleatorio para "tota" o "totita"
+        // Envía un archivo aleatorio para tota o totita
         if (frasesTota.includes(contenido)) {
             const gifElegido =
                 elegirAleatorio(gifsTota);
@@ -467,7 +482,10 @@ client.on(Events.MessageCreate, async message => {
         }
 
         // Envía el GIF de Steve bailando
-        if (contenido === 'pero pusieron la cancion') {
+        if (
+            contenido ===
+            'pero pusieron la cancion'
+        ) {
             await enviarArchivo(
                 message.channel,
                 gifCancion
@@ -476,7 +494,10 @@ client.on(Events.MessageCreate, async message => {
             return;
         }
     } catch (error) {
-        console.error('Error al responder:', error);
+        console.error(
+            'Error al responder:',
+            error
+        );
     }
 });
 
@@ -490,5 +511,8 @@ if (!process.env.DISCORD_TOKEN) {
 
 client.login(process.env.DISCORD_TOKEN)
     .catch(error => {
-        console.error('Error al conectar Tota:', error);
+        console.error(
+            'Error al conectar Tota:',
+            error
+        );
     });
